@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Encadrements">
+<meta name="theme-color" content="#164f2b">
+<title>Mes encadrements</title>
+<meta name="claude:search" content="Application personnelle de suivi des étudiants encadrés, de la licence au doctorat. On ajoute, modifie et recherche chaque étudiant, avec un résumé chiffré par niveau et par statut. Interface verte et sobre pour téléphone ; les données restent dans le navigateur de l'appareil.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a13);--ink:light-dark(#14211a,#e8efe9);--mut:light-dark(#5b6b61,#9fb0a5);--g:light-dark(#1f6b3a,#5cc07f);--gd:#164f2b;--line:light-dark(#dfe7e1,#25362b);--pan:light-dark(#eef4ef,#16251b);--acc:#c8462b;--card:light-dark(#fff,#13211a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+.w{max-width:900px;margin:0 auto;padding:0 16px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:80px;resize:vertical}
+:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+button{cursor:pointer;width:auto}
+.pri{background:var(--gd);color:#fff;border-color:var(--gd);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--gd);color:#fff;padding:22px 0 20px}
+header h1{font-size:clamp(28px,7vw,40px)}
+header p{margin:6px 0 0;color:#d4e6d9;font-size:15px}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.k div{background:#ffffff1a;border-radius:10px;padding:10px 12px}
+.k b{display:block;font:600 30px/1 "Source Serif 4",serif}
+.k span{font-size:13px;color:#cfe3d5}
+.who{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.av{flex:none;width:64px;height:64px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center;font:600 22px "Source Serif 4",serif;overflow:hidden;border:2px solid #ffffff55}
+.av img{width:100%;height:100%;object-fit:cover}
+.who .nm{font:600 19px/1.2 Inter,sans-serif}
+.who .ti{font-size:14px;color:#cfe3d5;margin-top:2px}
+.who button{margin-left:auto;flex:none;min-height:36px;font-size:13px;background:#ffffff1a;color:#fff;border-color:#ffffff40;padding:0 10px}
+</style>
+<header><div class="w">
+<div class="who"><div class="av" id="av">ME</div><div><div class="nm" id="pN">Mon profil</div><div class="ti" id="pT">Touchez « Profil » pour personnaliser</div></div><button id="bProf">Profil</button></div>
+<h1>Mes encadrements</h1>
+<p>Les étudiants que j'ai encadrés, de la licence au doctorat.</p>
+<div class="k"><div><b id="kT">0</b><span>au total</span></div><div><b id="kS">0</b><span>soutenus</span></div><div><b id="kE">0</b><span>en cours</span></div></div>
+</div></header>
+
+<style>
+.bar{display:flex;gap:8px;padding:14px 0 8px;flex-wrap:wrap}
+.bar input{flex:1 1 220px}
+.bar select{flex:1 1 140px;width:auto}
+.bar .pri{flex:1 1 100%}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.chips button{flex:none;min-height:36px;border-radius:20px;font-size:14px;padding:0 14px}
+.chips button.on{background:var(--gd);color:#fff;border-color:var(--gd)}
+.chips small{opacity:.75;margin-left:4px}
+</style>
+<div class="w">
+<div class="bar">
+<button class="pri" id="add">+ Ajouter un étudiant</button>
+<input id="q" type="search" placeholder="Rechercher un nom, un thème…" aria-label="Rechercher">
+<select id="fs" aria-label="Statut"><option value="">Tous les statuts</option><option>En cours</option><option>Soutenu</option><option>Abandonné</option></select>
+</div>
+<div class="chips" id="chips"></div>
+</div>
+
+<style>
+main{padding-bottom:20px}
+.cnt{font-size:14px;color:var(--mut);margin:4px 0 6px}
+.it{border-bottom:1px solid var(--line);padding:14px 0;display:flex;gap:10px;align-items:flex-start}
+.it .tx{flex:1}
+.it h3{font:600 17px/1.3 Inter,sans-serif;margin:0}
+.it p{margin:3px 0 0;font-size:14px;color:var(--mut)}
+.it .th{color:var(--ink);font-size:15px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;margin-right:6px}
+.st-s{background:light-dark(#e3f1e7,#1d3a27);color:light-dark(#1f6b3a,#8fd7a7)}
+.st-e{background:light-dark(#fbeedd,#3a2c17);color:light-dark(#8a4b0b,#f0b86a)}
+.st-a{background:var(--pan);color:var(--mut)}
+.lv{background:var(--pan);color:var(--ink)}
+.ed{min-height:40px;font-size:14px;background:none}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:22px;margin-bottom:6px}
+</style>
+<main class="w">
+<p class="cnt" id="cnt"></p>
+<div id="list"></div>
+</main>
+
+<style>
+.save{border-top:1px solid var(--line);padding-top:18px;padding-bottom:34px;font-size:14px;color:var(--mut)}
+.save h2{font-size:19px;color:var(--ink);margin-bottom:6px}
+.save .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.save label.btn{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--pan);border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;color:var(--ink)}
+.save input[type=file]{display:none}
+#msg{color:var(--g);font-weight:600;min-height:1.5em;margin-top:8px}
+</style>
+<section class="w save">
+<h2>Sauvegarde</h2>
+<div>Vos données restent uniquement sur cet appareil. Pensez à faire une sauvegarde de temps en temps, et gardez le fichier en lieu sûr : il permet de tout récupérer sur un nouveau téléphone.</div>
+<div class="row"><button id="exp">Sauvegarder</button><label class="btn">Restaurer une sauvegarde<input type="file" id="imp" accept=".json,application/json"></label></div>
+<div id="msg" role="status"></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:9;padding:0}
+.ov.on{display:flex}
+.sh{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.ov{align-items:center}.sh{border-radius:16px}}
+.sh h2{font-size:22px;margin-bottom:12px}
+.f{margin-bottom:12px}.f label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.act{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.act div{display:flex;gap:8px}
+.del{color:var(--acc);background:none;border-color:transparent;padding:0 4px}
+.err{color:var(--acc);font-size:13px;margin-top:4px;min-height:1em}
+</style>
+<div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="ft">
+<h2 id="ft">Ajouter un étudiant</h2>
+<div class="f"><label for="iN">Nom et prénoms</label><input id="iN" autocomplete="off"><div class="err" id="eN"></div></div>
+<div class="two">
+<div class="f"><label for="iL">Niveau</label><select id="iL"></select></div>
+<div class="f"><label for="iS">Statut</label><select id="iS"><option>En cours</option><option>Soutenu</option><option>Abandonné</option></select></div>
+</div>
+<div class="two">
+<div class="f"><label for="iD">Année de début</label><input id="iD" inputmode="numeric" maxlength="4" placeholder="2024"></div>
+<div class="f"><label for="iF">Année de soutenance</label><input id="iF" inputmode="numeric" maxlength="4" placeholder="2026"></div>
+</div>
+<div class="f"><label for="iT">Thème du mémoire ou de la thèse</label><textarea id="iT"></textarea></div>
+<div class="f"><label for="iR">Remarques</label><textarea id="iR" style="min-height:60px"></textarea></div>
+<div class="act"><button class="del" id="bDel">Supprimer</button><div><button id="bCan">Annuler</button><button class="pri" id="bOk">Enregistrer</button></div></div>
+</div></div>
+
+<style>
+.ph{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ph .av{width:72px;height:72px;background:var(--pan);color:var(--ink);border-color:var(--line)}
+.ph label.btn{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--pan);border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer}
+.ph input[type=file]{display:none}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 14px}
+</style>
+<div class="ov" id="ovP"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="pt">
+<h2 id="pt">Personnaliser</h2>
+<p class="hint">Ces informations restent uniquement sur cet appareil.</p>
+<div class="f"><label>Photo (facultative)</label><div class="ph"><div class="av" id="avP">ME</div><label class="btn">Choisir une photo<input type="file" id="iP" accept="image/*"></label><button class="del" id="bNoP">Retirer</button></div></div>
+<div class="f"><label for="iPN">Nom</label><input id="iPN" placeholder="Votre nom tel qu'il doit apparaître" autocomplete="off"></div>
+<div class="f"><label for="iPT">Titre</label><input id="iPT" placeholder="Professeure, laboratoire, université…" autocomplete="off"></div>
+<div class="act"><span></span><div><button id="bPCan">Annuler</button><button class="pri" id="bPOk">Enregistrer</button></div></div>
+</div></div>
+
+<script>
+{
+const PKEY="mes-encadrements-profil-v1";
+const P0={n:"Prof. Dr. Ir. Christine A. I. N. OUINSAVI",t:"Professeur Titulaire de Sylviculture et de Biologie Forestière, Enseignant-Chercheur à la Faculté d'Agronomie, Université de Parakou",p:null};
+let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||"null")||{...P0}}catch(e){P={...P0}}
+let tmpPhoto=null;
+const LV=["Licence","Master","Ingénieur agronome","DEA","DESS","Doctorat"];
+const KEY="mes-encadrements-v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let D=[],st={q:"",lv:"",s:""},cur=null,armed=false;
+try{D=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){D=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){say("Impossible d'enregistrer sur cet appareil.");return false}};
+const say=t=>{$("#msg").textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$("#msg").textContent="",4000)};
+$("#iL").innerHTML=LV.map(l=>`<option>${l}</option>`).join("");
+const cls=s=>s==="Soutenu"?"st-s":s==="En cours"?"st-e":"st-a";
+function draw(){
+ $("#kT").textContent=D.length;
+ $("#kS").textContent=D.filter(d=>d.s==="Soutenu").length;
+ $("#kE").textContent=D.filter(d=>d.s==="En cours").length;
+ $("#chips").innerHTML=[["","Tous",D.length],...LV.map(l=>[l,l,D.filter(d=>d.l===l).length])].map(([v,t,n])=>`<button data-l="${esc(v)}" class="${st.lv===v?"on":""}">${esc(t)}<small>${n}</small></button>`).join("");
+ const q=norm(st.q).split(/\s+/).filter(Boolean);
+ const r=D.map((d,i)=>({...d,i})).filter(d=>(!st.lv||d.l===st.lv)&&(!st.s||d.s===st.s)&&q.every(w=>norm([d.n,d.l,d.t,d.r,d.d,d.f].join(" ")).includes(w)))
+  .sort((a,b)=>(+b.f||+b.d||0)-(+a.f||+a.d||0)||a.n.localeCompare(b.n,"fr"));
+ $("#cnt").textContent=D.length?`${r.length} étudiant${r.length>1?"s":""} affiché${r.length>1?"s":""}`:"";
+ $("#list").innerHTML=!D.length?`<div class="empty"><h2>Commencez votre liste</h2>Ajoutez votre premier étudiant avec le bouton « Ajouter un étudiant ».</div>`
+  :r.length?r.map(d=>`<div class="it"><div class="tx"><h3>${esc(d.n)}</h3><p><span class="pill lv">${esc(d.l)}</span><span class="pill ${cls(d.s)}">${esc(d.s)}</span>${esc(d.d)}${d.f?" – "+esc(d.f):d.d&&d.s==="En cours"?" – en cours":""}</p>${d.t?`<p class="th">${esc(d.t)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}</div><button class="ed" data-i="${d.i}" aria-label="Modifier ${esc(d.n)}">Modifier</button></div>`).join("")
+  :`<div class="empty">Aucun étudiant ne correspond.</div>`;
+}
+function open(i){
+ cur=i;armed=false;const d=i==null?{l:"Master",s:"En cours"}:D[i];
+ $("#ft").textContent=i==null?"Ajouter un étudiant":"Modifier l'étudiant";
+ $("#iN").value=d.n||"";$("#iL").value=d.l||"Master";$("#iS").value=d.s||"En cours";$("#iD").value=d.d||"";$("#iF").value=d.f||"";$("#iT").value=d.t||"";$("#iR").value=d.r||"";
+ $("#eN").textContent="";$("#bDel").style.visibility=i==null?"hidden":"visible";$("#bDel").textContent="Supprimer";
+ $("#ov").classList.add("on");setTimeout(()=>$("#iN").focus(),50);
+}
+const close=()=>{$("#ov").classList.remove("on");cur=null};
+$("#add").addEventListener("click",()=>open(null));
+$("#bCan").addEventListener("click",close);
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ov").classList.contains("on"))close()});
+$("#iN").addEventListener("input",()=>$("#eN").textContent="");
+const yr=v=>v.trim().replace(/\D/g,"").slice(0,4);
+$("#bOk").addEventListener("click",()=>{
+ const n=$("#iN").value.trim();if(!n){$("#eN").textContent="Indiquez le nom de l'étudiant.";$("#iN").focus();return}
+ const d={n,l:$("#iL").value,s:$("#iS").value,d:yr($("#iD").value),f:yr($("#iF").value),t:$("#iT").value.trim(),r:$("#iR").value.trim()};
+ if(cur==null)D.push(d);else D[cur]=d;
+ if(save())say(cur==null?"Étudiant ajouté.":"Modifications enregistrées.");close();draw();
+});
+$("#bDel").addEventListener("click",()=>{
+ if(!armed){armed=true;$("#bDel").textContent="Confirmer la suppression";return}
+ D.splice(cur,1);save();say("Étudiant supprimé.");close();draw();
+});
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".ed");if(b)open(+b.dataset.i)});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.lv=b.dataset.l;draw()});
+$("#q").addEventListener("input",e=>{st.q=e.target.value;draw()});
+$("#fs").addEventListener("change",e=>{st.s=e.target.value;draw()});
+$("#exp").addEventListener("click",()=>{
+ try{const b=new Blob([JSON.stringify({app:"mes-encadrements",version:1,date:new Date().toLocaleDateString("fr-FR"),profil:P,etudiants:D},null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);const t=new Date();a.download=`encadrements-sauvegarde-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}.json`;
+ document.body.appendChild(a);a.click();a.remove();say("Sauvegarde créée.")}catch(e){say("La sauvegarde n'est pas possible ici.")}
+});
+$("#imp").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());const L=Array.isArray(j)?j:j.etudiants;
+  if(!Array.isArray(L))throw 0;
+  D=L.filter(x=>x&&x.n).map(x=>({n:String(x.n),l:LV.includes(x.l)?x.l:"Master",s:["En cours","Soutenu","Abandonné"].includes(x.s)?x.s:"En cours",d:String(x.d||""),f:String(x.f||""),t:String(x.t||""),r:String(x.r||"")}));
+  if(j&&j.profil&&typeof j.profil==="object"){P={n:String(j.profil.n||""),t:String(j.profil.t||""),p:typeof j.profil.p==="string"&&j.profil.p.startsWith("data:image/")?j.profil.p:null};try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}drawP()}
+  save();draw();say(`${D.length} étudiant${D.length>1?"s":""} restauré${D.length>1?"s":""}.`)}
+ catch(err){say("Ce fichier n'est pas une sauvegarde valide.")}
+ e.target.value="";
+});
+const ini=n=>(n||"").trim().split(/\s+/).filter(w=>w&&!/^(prof|pr|dr|ir)\.?$/i.test(w)&&!/^[A-Za-zÀ-ÿ]\.$/.test(w)).filter((w,i,a)=>i===0||i===a.length-1).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"ME";
+const setAv=(el,photo,name)=>{el.textContent="";if(photo){const i=document.createElement("img");i.src=photo;i.alt="";el.appendChild(i)}else el.textContent=ini(name)};
+function drawP(){
+ $("#pN").textContent=P.n||"Mon profil";
+ $("#pT").textContent=P.n?(P.t||""):"Touchez « Profil » pour personnaliser";
+ setAv($("#av"),P.p,P.n);
+}
+function openP(){
+ tmpPhoto=P.p||null;$("#iPN").value=P.n||"";$("#iPT").value=P.t||"";setAv($("#avP"),tmpPhoto,P.n);
+ $("#bNoP").style.visibility=tmpPhoto?"visible":"hidden";
+ $("#ovP").classList.add("on");setTimeout(()=>$("#iPN").focus(),50);
+}
+const closeP=()=>$("#ovP").classList.remove("on");
+$("#bProf").addEventListener("click",openP);
+$("#bPCan").addEventListener("click",closeP);
+$("#ovP").addEventListener("click",e=>{if(e.target.id==="ovP")closeP()});
+$("#iPN").addEventListener("input",()=>{if(!tmpPhoto)setAv($("#avP"),null,$("#iPN").value)});
+$("#iP").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ const img=new Image();const u=URL.createObjectURL(f);
+ img.onload=()=>{const s=320,c=document.createElement("canvas");c.width=c.height=s;const m=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
+  tmpPhoto=c.toDataURL("image/jpeg",0.85);URL.revokeObjectURL(u);setAv($("#avP"),tmpPhoto,"");$("#bNoP").style.visibility="visible"};
+ img.onerror=()=>{URL.revokeObjectURL(u);say("Cette image ne peut pas être lue.")};
+ img.src=u;e.target.value="";
+});
+$("#bNoP").addEventListener("click",()=>{tmpPhoto=null;setAv($("#avP"),null,$("#iPN").value);$("#bNoP").style.visibility="hidden"});
+$("#bPOk").addEventListener("click",()=>{
+ P={n:$("#iPN").value.trim(),t:$("#iPT").value.trim(),p:tmpPhoto};
+ try{localStorage.setItem(PKEY,JSON.stringify(P));say("Profil enregistré.")}catch(e){say("Impossible d'enregistrer le profil (photo trop lourde ?).")}
+ closeP();drawP();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ovP").classList.contains("on"))closeP()});
+drawP();draw();
+if(!P.n&&!D.length)openP();
+}
+</script>
+</body>
+</html>
